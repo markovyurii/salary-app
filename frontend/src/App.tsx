@@ -1,118 +1,84 @@
 import { Routes, Route, Navigate, BrowserRouter } from 'react-router-dom';
-import { useSalary } from './hooks/useSalary';
+import { useAuth } from './hooks/useAuth';
+import { useSalaryDashboard } from './hooks/useSalaryDashboard';
+import { useWorkLog } from './hooks/useWorkLog';
 import { MainLayout } from './components/MainLayout';
 import { LoginScreen } from './components/LoginScreen';
 import { RegisterScreen } from './components/RegisterScreen';
 import { StatsTab } from './components/StatsTab';
 import { AddTab } from './components/AddTab';
-import {
-  HistoryTab,
-  formatLogDate,
-} from './components/HistoryTab';
+import { HistoryTab, formatLogDate } from './components/HistoryTab';
 import { SettingsTab } from './components/SettingsTab';
 
 function AppContent() {
-  const {
-    bonusInput, 
-    setBonusInput,
-    userToken,
-    authEmail,
-    setAuthEmail,
-    authPassword,
-    setAuthPassword,
-    setIsRegistering,
-    dbCalculations,
-    historyList,
-    workLog,
-    setWorkLog,
-    handleCounterChange,
-    handleAuthAction,
-    handleLogout,
-    saveDataToServer,
-    userName,
-    salaryInput,
-    setSalaryInput,
-    updateBaseSalaryInDb,
-    saveCardPayment,
-    cardPaymentInput,
-    setCardPaymentInput,
-    selectedMonth,
-    setSelectedMonth,
-    selectedYear,
-    setSelectedYear,
-    authName,
-    setAuthName,
-    isDriver,
-    setIsDriver,
-    amortizationInput,
-    setAmortizationInput,
-    monthlyStats,
-  } = useSalary();
+  const auth = useAuth();
+  const dashboard = useSalaryDashboard(auth.userToken, auth.handleLogout);
+  const work = useWorkLog(
+    auth.userToken,
+    dashboard.selectedMonth,
+    dashboard.selectedYear,
+    auth.handleLogout,
+    dashboard.fetchSalary,
+  );
 
   return (
-    /* 🌟 ФІКС №2: Додали pb-28, щоб нижній контент більше ніколи не ховався під меню навігації! */
     <div className="min-h-screen bg-[#0f172a] text-slate-100 flex flex-col items-center px-4 pb-28 antialiased selection:bg-emerald-500/20">
       <Routes>
-        {/* 🔒 СЦЕНАРІЙ А: КОРИСТУВАЧ НЕ АВТОРИЗОВАНИЙ */}
-        {!userToken ? (
+        {!auth.userToken ? (
           <>
-            {/* Примусово вмикаємо режим логіну в хуку при переході на цей URL */}
             <Route
               path="/login"
               element={
                 <LoginScreen
                   onSubmit={(e) => {
-                    setIsRegistering(false);
-                    handleAuthAction(e);
+                    auth.setIsRegistering(false);
+                    auth.handleAuthAction(e);
                   }}
-                  email={authEmail}
-                  setEmail={setAuthEmail}
-                  pass={authPassword}
-                  setPass={setAuthPassword}
+                  email={auth.authEmail}
+                  setEmail={auth.setAuthEmail}
+                  pass={auth.authPassword}
+                  setPass={auth.setAuthPassword}
                 />
               }
             />
-            {/* Примусово вмикаємо режим реєстрації в хуку при переході на цей URL */}
             <Route
               path="/register"
               element={
                 <RegisterScreen
                   onSubmit={(e) => {
-                    setIsRegistering(true);
-                    handleAuthAction(e);
+                    auth.setIsRegistering(true);
+                    auth.handleAuthAction(e);
                   }}
-                  email={authEmail}
-                  setEmail={setAuthEmail}
-                  pass={authPassword}
-                  setPass={setAuthPassword}
-                  authName={authName}
-                  setAuthName={setAuthName}
+                  email={auth.authEmail}
+                  setEmail={auth.setAuthEmail}
+                  pass={auth.authPassword}
+                  setPass={auth.setAuthPassword}
+                  authName={auth.authName}
+                  setAuthName={auth.setAuthName}
                 />
               }
             />
-            {/* Будь-який лівий запит неавторизованого користувача примусово кидає на форму входу */}
             <Route path="*" element={<Navigate to="/login" replace />} />
           </>
         ) : (
-          /* 🔓 СЦЕНАРІЙ Б: АВТОРТИЗОВАНИЙ — ВСІ РОУТИ ЗАГОРНУТІ В НАШ ЧИСТИЙ MAINLAYOUT */
           <Route
             path="*"
             element={
               <MainLayout
-                userName={userName}
-                handleLogout={handleLogout}
-                selectedMonth={selectedMonth}
-                setSelectedMonth={setSelectedMonth}
-                selectedYear={selectedYear}
-                setSelectedYear={setSelectedYear}
+                userName={auth.userName}
+                handleLogout={auth.handleLogout}
+                selectedMonth={dashboard.selectedMonth}
+                setSelectedMonth={dashboard.setSelectedMonth}
+                selectedYear={dashboard.selectedYear}
+                setSelectedYear={dashboard.setSelectedYear}
               >
                 <Routes>
                   <Route
                     path="/"
                     element={
                       <StatsTab
-                        calculations={dbCalculations}
-                        monthlyStats={monthlyStats}
+                        calculations={dashboard.dbCalculations}
+                        monthlyStats={dashboard.monthlyStats}
                       />
                     }
                   />
@@ -120,11 +86,11 @@ function AppContent() {
                     path="/add"
                     element={
                       <AddTab
-                        log={workLog}
-                        setLog={setWorkLog}
-                        onCounter={handleCounterChange}
-                        onSave={saveDataToServer}
-                        isDriver={isDriver}
+                        log={work.workLog}
+                        setLog={work.setWorkLog}
+                        onCounter={work.handleCounterChange}
+                        onSave={work.saveDataToServer}
+                        isDriver={dashboard.isDriver}
                       />
                     }
                   />
@@ -132,7 +98,7 @@ function AppContent() {
                     path="/history"
                     element={
                       <HistoryTab
-                        list={historyList}
+                        list={work.historyList}
                         onFormat={formatLogDate}
                       />
                     }
@@ -141,18 +107,19 @@ function AppContent() {
                     path="/settings"
                     element={
                       <SettingsTab
-                        salaryInput={salaryInput}
-                        setSalaryInput={setSalaryInput}
-                        updateBaseSalaryInDb={updateBaseSalaryInDb}
-                        cardPaymentInput={cardPaymentInput}
-                        setCardPaymentInput={setCardPaymentInput}
-                        saveCardPayment={saveCardPayment}
-                        isDriver={isDriver}
-                        setIsDriver={setIsDriver}
-                        amortizationInput={amortizationInput}
-                        setAmortizationInput={setAmortizationInput}
-                        bonusInput={bonusInput}     
-                        setBonusInput={setBonusInput}
+                        salaryInput={dashboard.salaryInput}
+                        setSalaryInput={dashboard.setSalaryInput}
+                        updateBaseSalaryInDb={dashboard.updateBaseSalaryInDb}
+                        cardPaymentInput={dashboard.cardPaymentInput}
+                        setCardPaymentInput={dashboard.setCardPaymentInput}
+                        saveCardPayment={dashboard.saveCardPayment}
+                        isSavingPayment={dashboard.isSavingPayment}
+                        isDriver={dashboard.isDriver}
+                        setIsDriver={dashboard.setIsDriver}
+                        amortizationInput={dashboard.amortizationInput}
+                        setAmortizationInput={dashboard.setAmortizationInput}
+                        bonusInput={dashboard.bonusInput}
+                        setBonusInput={dashboard.setBonusInput}
                       />
                     }
                   />

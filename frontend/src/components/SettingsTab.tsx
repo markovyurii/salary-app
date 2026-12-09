@@ -13,6 +13,7 @@ interface SettingsProps {
   bonusInput: string;
   setBonusInput: (v: string) => void;
   saveCardPayment: (date?: string) => void;
+  isSavingPayment?: boolean; // ✅ Додали
 }
 
 export function SettingsTab({
@@ -28,7 +29,11 @@ export function SettingsTab({
   setAmortizationInput,
   bonusInput,
   setBonusInput,
+  isSavingPayment,
 }: SettingsProps) {
+  const [paymentDate, setPaymentDate] = useState<string>(
+    new Date().toLocaleDateString('en-CA'),
+  );
   const handleSaveProfile = () => {
     updateBaseSalaryInDb({
       base_salary: Number(salaryInput) || 19200,
@@ -37,9 +42,6 @@ export function SettingsTab({
       bonus_percent: Number(bonusInput) || 0,
     });
   };
-  const [paymentDate, setPaymentDate] = useState<string>(
-    new Date().toLocaleDateString('en-CA'),
-  );
   return (
     <div className="space-y-4 animate-[fadeIn_0.15s_ease-out]">
       <div className="border-b border-slate-700/40 pb-2 text-center">
@@ -154,10 +156,11 @@ export function SettingsTab({
           />
           <button
             type="button"
+            disabled={isSavingPayment}
             onClick={() => saveCardPayment(paymentDate)}
-            className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
+            className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
           >
-            Внести
+            {isSavingPayment ? '...' : 'Внести'}
           </button>
         </div>
       </div>

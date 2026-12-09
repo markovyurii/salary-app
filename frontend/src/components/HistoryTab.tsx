@@ -71,24 +71,7 @@ export function HistoryTab({ list, onFormat }: HistProps) {
       ) : (
         <div className="space-y-2.5 max-h-[65vh] overflow-y-auto pr-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {list.map((day) => {
-            const hasParking = (Number(day?.parking_hours) || 0) > 0;
-            const sum =
-              (Number(day?.connect_with_tv) || 0) * 150 +
-              (Number(day?.connect_with_tv_shared) || 0) * 75 +
-              (Number(day?.connect_internet_solo) || 0) * 100 +
-              (Number(day?.connect_internet_shared) || 0) * 50 +
-              (Number(day?.connect_tv_solo) || 0) * 100 +
-              (Number(day?.connect_tv_shared) || 0) * 50 +
-              (Number(day?.reconnect) || 0) * 80 +
-              (Number(day?.connect_uo) || 0) * 180 +
-              (Number(day?.brought_clients) || 0) * 150 +
-              (Number(day?.addon_pon_solo) || 0) * 100 +
-              (Number(day?.addon_pon_shared) || 0) * 50 +
-              (Number(day?.extra_hours) || 0) * 100 +
-              (Number(day?.duty) || 0) * 120 +
-              (hasParking
-                ? (Number(day?.parking_hours) || 0) * 15
-                : (Number(day?.travel_compensation) || 0) * 26);
+           const sum = calculatedTotalDayEarned(day);
             const dayItems = [
               {
                 val: day?.connect_with_tv,
