@@ -1,16 +1,18 @@
+import { useState } from 'react';
+
 interface SettingsProps {
   salaryInput: string;
   setSalaryInput: (v: string) => void;
   updateBaseSalaryInDb: (payload?: any) => void;
   cardPaymentInput: string;
   setCardPaymentInput: (v: string) => void;
-  saveCardPayment: () => void;
   isDriver: boolean;
   setIsDriver: (v: boolean) => void;
   amortizationInput: string;
   setAmortizationInput: (v: string) => void;
   bonusInput: string;
   setBonusInput: (v: string) => void;
+  saveCardPayment: (date?: string) => void;
 }
 
 export function SettingsTab({
@@ -35,6 +37,9 @@ export function SettingsTab({
       bonus_percent: Number(bonusInput) || 0,
     });
   };
+  const [paymentDate, setPaymentDate] = useState<string>(
+    new Date().toLocaleDateString('en-CA'),
+  );
   return (
     <div className="space-y-4 animate-[fadeIn_0.15s_ease-out]">
       <div className="border-b border-slate-700/40 pb-2 text-center">
@@ -133,7 +138,13 @@ export function SettingsTab({
             Прийшов аванс чи частина ЗП? Внеси суму сюди:
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex  flex-col sm:flex-row gap-2">
+          <input
+            type="date"
+            value={paymentDate}
+            onChange={(e) => setPaymentDate(e.target.value)}
+            className="p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-semibold text-xs scheme-dark focus:outline-none focus:border-emerald-500 cursor-pointer"
+          />
           <input
             type="number"
             placeholder="Сума виплати (грн)"
@@ -143,7 +154,7 @@ export function SettingsTab({
           />
           <button
             type="button"
-            onClick={saveCardPayment}
+            onClick={() => saveCardPayment(paymentDate)}
             className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
           >
             Внести

@@ -343,7 +343,7 @@ export function useSalary() {
     }
   };
 
-  const saveCardPayment = async () => {
+  const saveCardPayment = async (customDate?: string) => {
     if (!userToken || !cardPaymentInput || Number(cardPaymentInput) <= 0)
       return alert('❌ Введіть коректну суму виплати!');
     try {
@@ -357,7 +357,7 @@ export function useSalary() {
           },
           body: JSON.stringify({
             amount: cardPaymentInput,
-            date: workLog.date,
+            date: customDate || workLog.date,
           }),
         },
       );
