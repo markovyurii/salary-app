@@ -59,4 +59,24 @@ export const salaryApi = {
     if (!res.ok) throw new Error('Помилка збереження виплати');
     return res.json();
   },
+  async getCardPayments(token: string, month: number, year: number) {
+    const res = await fetch(
+      `${API_BASE_URL}/card-payment?month=${month}&year=${year}`,
+      {
+        headers: getHeaders(token),
+      },
+    );
+    if (res.status === 401) throw new Error('UNAUTHORIZED');
+    if (!res.ok) throw new Error('Не вдалося завантажити виплати');
+    return res.json();
+  },
+
+  async deleteCardPayment(token: string, id: number) {
+    const res = await fetch(`${API_BASE_URL}/card-payment/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders(token),
+    });
+    if (!res.ok) throw new Error('Не вдалося видалити виплату');
+    return res.json();
+  },
 };

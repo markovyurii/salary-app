@@ -1,9 +1,16 @@
 import { useState, useEffect } from 'react';
 import { salaryApi } from '../api/salaryApi';
 
-export function useSalaryDashboard(userToken: string | null, onUnauthorized: () => void) {
-  const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+export function useSalaryDashboard(
+  userToken: string | null,
+  onUnauthorized: () => void,
+) {
+  const [selectedMonth, setSelectedMonth] = useState<number>(
+    new Date().getMonth() + 1,
+  );
+  const [selectedYear, setSelectedYear] = useState<number>(
+    new Date().getFullYear(),
+  );
 
   const [salaryInput, setSalaryInput] = useState<string>('');
   const [cardPaymentInput, setCardPaymentInput] = useState<string>('');
@@ -25,12 +32,25 @@ export function useSalaryDashboard(userToken: string | null, onUnauthorized: () 
     car_amortization: 3500,
   });
 
+  const [cardPaymentsList, setCardPaymentsList] = useState<any[]>([]);
+
   const fetchSalary = async () => {
     if (!userToken) return;
     try {
-      const data = await salaryApi.getSalary(userToken, selectedMonth, selectedYear);
+      const data = await salaryApi.getSalary(
+        userToken,
+        selectedMonth,
+        selectedYear,
+      );
       setDbCalculations(data.calculations);
       setMonthlyStats(data.stats || {});
+
+      const paymentsData = await salaryApi.getCardPayments(
+        userToken,
+        selectedMonth,
+        selectedYear,
+      );
+      setCardPaymentsList(paymentsData.payments || []);
 
       if (data.calculations?.base_salary)
         setSalaryInput(data.calculations.base_salary.toString());
@@ -81,7 +101,11 @@ export function useSalaryDashboard(userToken: string | null, onUnauthorized: () 
     setIsSavingPayment(true);
     try {
       const paymentDate = customDate || new Date().toLocaleDateString('en-CA');
-      await salaryApi.addCardPayment(userToken, Number(cardPaymentInput), paymentDate);
+      await salaryApi.addCardPayment(
+        userToken,
+        Number(cardPaymentInput),
+        paymentDate,
+      );
       alert('💳 Виплату на картку успішно зафіксовано!');
       setCardPaymentInput('');
       fetchSalary();
@@ -89,6 +113,18 @@ export function useSalaryDashboard(userToken: string | null, onUnauthorized: () 
       alert('❌ Помилка збереження виплати');
     } finally {
       setIsSavingPayment(false);
+    }
+  };
+
+  const removeCardPayment = async (id: number) => {
+    if (!userToken) return;
+    if (!window.confirm('Точно видалити цю виплату?')) return;
+
+    try {
+      await salaryApi.deleteCardPayment(userToken, id);
+      fetchSalary(); // Одразу перерахує табло та оновить список!
+    } catch {
+      alert('❌ Помилка видалення виплати');
     }
   };
 
@@ -113,5 +149,7 @@ export function useSalaryDashboard(userToken: string | null, onUnauthorized: () 
     setAmortizationInput,
     bonusInput,
     setBonusInput,
+    cardPaymentsList,
+    removeCardPayment,
   };
 }

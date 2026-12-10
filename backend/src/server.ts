@@ -18,6 +18,12 @@ app.get('/', (req: Request, res: Response) => {
 // Підключаємо всі API маршрути з одного місця
 app.use('/api', apiRoutes);
 
-app.listen(PORT, () => {
-  console.log(`🚀 Сервер працює на порту ${PORT}`);
-});
+// Для локального запуску на ПК
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`🚀 Сервер працює на порту ${PORT}`);
+  });
+}
+
+// Обов'язковий експорт для роботи на Vercel
+export default app;

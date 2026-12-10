@@ -9,14 +9,13 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Помилка: Відсутні SUPABASE_URL або SUPABASE_SERVICE_ROLE_KEY у файлі .env');
+  throw new Error(
+    'Помилка: Відсутні SUPABASE_URL або SUPABASE_SERVICE_ROLE_KEY у файлі .env',
+  );
 }
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
-    persistSession: false 
+    persistSession: false,
   },
-  realtime: {
-    transport: ws
-  }
 });

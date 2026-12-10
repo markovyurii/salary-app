@@ -120,6 +120,8 @@ function AppContent() {
                         setAmortizationInput={dashboard.setAmortizationInput}
                         bonusInput={dashboard.bonusInput}
                         setBonusInput={dashboard.setBonusInput}
+                        cardPaymentsList={dashboard.cardPaymentsList}
+                        removeCardPayment={dashboard.removeCardPayment}
                       />
                     }
                   />

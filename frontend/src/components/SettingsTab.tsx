@@ -13,7 +13,9 @@ interface SettingsProps {
   bonusInput: string;
   setBonusInput: (v: string) => void;
   saveCardPayment: (date?: string) => void;
-  isSavingPayment?: boolean; // ✅ Додали
+  isSavingPayment?: boolean;
+  cardPaymentsList?: any[];
+  removeCardPayment: (id: number) => void;
 }
 
 export function SettingsTab({
@@ -30,6 +32,8 @@ export function SettingsTab({
   bonusInput,
   setBonusInput,
   isSavingPayment,
+  cardPaymentsList = [], // за замовчуванням порожній масив
+  removeCardPayment,
 }: SettingsProps) {
   const [paymentDate, setPaymentDate] = useState<string>(
     new Date().toLocaleDateString('en-CA'),
@@ -161,6 +165,45 @@ export function SettingsTab({
             className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
           >
             {isSavingPayment ? '...' : 'Внести'}
+            {/* СПИСОК ВИПЛАТ ЗА ОБРАНИЙ МІСЯЦЬ З ВИДАЛЕННЯМ */}
+            {cardPaymentsList && cardPaymentsList.length > 0 && (
+              <div className="pt-2 border-t border-slate-700/40 space-y-1.5">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+                  Зафіксовані виплати за місяць:
+                </p>
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                  {cardPaymentsList.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex justify-between items-center bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-700/30 text-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-400 text-[11px] font-medium">
+                          {new Date(`${item.date}T12:00:00`).toLocaleDateString(
+                            'uk-UA',
+                            {
+                              day: '2-digit',
+                              month: '2-digit',
+                            },
+                          )}
+                        </span>
+                        <span className="font-black text-emerald-400">
+                          {Number(item.amount).toLocaleString('uk-UA')} ₴
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeCardPayment(item.id)}
+                        className="text-slate-500 hover:text-red-400 p-1 rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer"
+                        title="Видалити виплату"
+                      >
+                        <i className="fa-solid fa-trash-can text-xs"></i>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </button>
         </div>
       </div>
