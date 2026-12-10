@@ -144,68 +144,74 @@ export function SettingsTab({
             Прийшов аванс чи частина ЗП? Внеси суму сюди:
           </p>
         </div>
-        <div className="flex  flex-col sm:flex-row gap-2">
-          <input
-            type="date"
-            value={paymentDate}
-            onChange={(e) => setPaymentDate(e.target.value)}
-            className="p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-semibold text-xs scheme-dark focus:outline-none focus:border-emerald-500 cursor-pointer"
-          />
-          <input
-            type="number"
-            placeholder="Сума виплати (грн)"
-            value={cardPaymentInput}
-            onChange={(e) => setCardPaymentInput(e.target.value)}
-            className="flex-1 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500"
-          />
+        <div className="space-y-2">
+          {/* Верхній рядок: Дата + Сума (ідеально вміщуються в ширину картки) */}
+          <div className="flex gap-2">
+            <input
+              type="date"
+              value={paymentDate}
+              onChange={(e) => setPaymentDate(e.target.value)}
+              className="w-36 shrink-0 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-semibold text-xs scheme-dark focus:outline-none focus:border-emerald-500 cursor-pointer"
+            />
+            <input
+              type="number"
+              placeholder="Сума (грн)"
+              value={cardPaymentInput}
+              onChange={(e) => setCardPaymentInput(e.target.value)}
+              className="w-full min-w-0 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          {/* Нижній рядок: Кнопка на всю ширину (ніколи не вилізе за край!) */}
           <button
             type="button"
             disabled={isSavingPayment}
             onClick={() => saveCardPayment(paymentDate)}
-            className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
+            className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5"
           >
-            {isSavingPayment ? '...' : 'Внести'}
-            {/* СПИСОК ВИПЛАТ ЗА ОБРАНИЙ МІСЯЦЬ З ВИДАЛЕННЯМ */}
-            {cardPaymentsList && cardPaymentsList.length > 0 && (
-              <div className="pt-2 border-t border-slate-700/40 space-y-1.5">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                  Зафіксовані виплати за місяць:
-                </p>
-                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                  {cardPaymentsList.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex justify-between items-center bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-700/30 text-xs"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-400 text-[11px] font-medium">
-                          {new Date(`${item.date}T12:00:00`).toLocaleDateString(
-                            'uk-UA',
-                            {
-                              day: '2-digit',
-                              month: '2-digit',
-                            },
-                          )}
-                        </span>
-                        <span className="font-black text-emerald-400">
-                          {Number(item.amount).toLocaleString('uk-UA')} ₴
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeCardPayment(item.id)}
-                        className="text-slate-500 hover:text-red-400 p-1 rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer"
-                        title="Видалити виплату"
-                      >
-                        <i className="fa-solid fa-trash-can text-xs"></i>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <i className="fa-solid fa-plus text-xs"></i>
+            <span>{isSavingPayment ? 'Збереження...' : 'Внести виплату'}</span>
           </button>
         </div>
+        {/* СПИСОК ВИПЛАТ ЗА ОБРАНИЙ МІСЯЦЬ З ВИДАЛЕННЯМ */}
+        {cardPaymentsList && cardPaymentsList.length > 0 && (
+          <div className="pt-2 border-t border-slate-700/40 space-y-1.5">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+              Зафіксовані виплати за місяць:
+            </p>
+            <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+              {cardPaymentsList.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex justify-between items-center bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-700/30 text-xs"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-slate-400 text-[11px] font-medium">
+                      {new Date(`${item.date}T12:00:00`).toLocaleDateString(
+                        'uk-UA',
+                        {
+                          day: '2-digit',
+                          month: '2-digit',
+                        },
+                      )}
+                    </span>
+                    <span className="font-black text-emerald-400">
+                      {Number(item.amount).toLocaleString('uk-UA')} ₴
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeCardPayment(item.id)}
+                    className="text-slate-500 hover:text-red-400 p-1 rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer"
+                    title="Видалити виплату"
+                  >
+                    <i className="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ⚙️ БЛОК НАЛАШТУВАННЯ СТАВКИ */}
@@ -236,13 +242,14 @@ export function SettingsTab({
             type="number"
             value={salaryInput}
             onChange={(e) => setSalaryInput(e.target.value)}
-            className="flex-1 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500"
+            className="flex-1 min-w-0 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500"
           />
           <button
-            onClick={updateBaseSalaryInDb}
-            className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
+            type="button"
+            onClick={() => updateBaseSalaryInDb()}
+            className="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-3.5 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
           >
-            Зберегти
+            <i className="fa-solid fa-bookmark"></i> <span>Зберегти</span>
           </button>
         </div>
       </div>
@@ -262,12 +269,12 @@ export function SettingsTab({
             placeholder="0"
             value={bonusInput}
             onChange={(e) => setBonusInput(e.target.value)}
-            className="flex-1 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500"
+            className="flex-1 min-w-0 p-2.5 bg-slate-900/50 border border-slate-700 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500"
           />
           <button
             type="button"
             onClick={handleSaveProfile}
-            className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-4 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+            className="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-3.5 rounded-xl text-xs uppercase tracking-wider transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
           >
             <i className="fa-solid fa-square-check"></i>
             <span>Зберегти</span>
